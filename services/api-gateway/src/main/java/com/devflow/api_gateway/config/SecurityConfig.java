@@ -22,6 +22,9 @@ public class SecurityConfig {
                         // [METHOD CALL] .requestMatchers(...).permitAll(): browsing products needs no login.
                         //   It must match the marketplace's own rule, or the gateway would block requests the service allows.
                         .requestMatchers(HttpMethod.GET, "/api/products", "/api/products/**").permitAll()
+                        // NEW: GraphQL decides per operation (in the marketplace), so the gateway lets it through.
+                        .requestMatchers("/api/marketplace/graphql").permitAll()
+                        .requestMatchers("/api/marketplace/graphiql", "/api/marketplace/graphiql/**").permitAll()
                         // The gateway's own health endpoint is public.
                         .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
                         // Spring's internal error page is public, so errors aren't turned into 401s.

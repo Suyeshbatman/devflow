@@ -8,8 +8,11 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 
 @Configuration
+// [ANNOTATION] Without this, @PreAuthorize annotations are silently IGNORED, and private data would be exposed!
+@EnableMethodSecurity
 // The marketplace's security rules.
 public class SecurityConfig {
 
@@ -35,6 +38,11 @@ public class SecurityConfig {
                         .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
                         // Spring's error page is public, so 404/400 errors aren't turned into 401.
                         .requestMatchers("/error").permitAll()
+                        // NEW: the GraphQL endpoint and playground are open at the URL level.
+                        //   Access control happens PER OPERATION with @PreAuthorize.
+                        //   A token, if one is sent, is still verified (an invalid token → 401).
+                        .requestMatchers("/api/marketplace/graphql").permitAll()
+                        .requestMatchers("/api/marketplace/graphiql", "/api/marketplace/graphiql/**").permitAll()
                         // Everything else (creating products, placing orders...) requires a valid token.
                         .anyRequest().authenticated()
                 )

@@ -17,7 +17,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.Collection;
+import java.util.Map;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class ProductService {
@@ -85,6 +89,17 @@ public class ProductService {
         checkCanModify(product, user);
         // [METHOD CALL] Change the status. Dirty checking writes the UPDATE at commit (no save needed).
         product.archive();
+    }
+
+    // [ANNOTATION] + [METHOD] Load several products by id in ONE query, INCLUDING archived ones
+    //   (an old order may reference a product that has since been archived). Returns id → product.
+    //   [PARAMETER] ids: a Collection INTERFACE, so a List or a Set can be passed in.
+    @Transactional(readOnly = true)
+    public Map<UUID, ProductResponse> getByIds(Collection<UUID> ids){
+        // [METHOD CALL] findAllById(...) is inherited from JpaRepository: SELECT ... WHERE id IN (...)
+        return productRepository.findAllById(ids).stream()
+                .map(ProductResponse::from)
+                .collect(Collectors.toMap(ProductResponse::id, Function.identity()));
     }
 
     // ---------- private helpers ----------

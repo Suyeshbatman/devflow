@@ -30,6 +30,12 @@ spring:
                 # Several paths in ONE predicate, separated by commas.
                 - Path=/api/products/**,/api/orders/**
 
+            # Route 4: marketplace GraphQL endpoint + playground
+            - id: marketplace-graphql
+              uri: ${MARKETPLACE_SERVICE_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/marketplace/**
+
 server:
   # The gateway takes the "front door" port. Clients will ONLY use 8080 from now on.
   port: 8088

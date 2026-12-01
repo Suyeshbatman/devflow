@@ -1,0 +1,94 @@
+# ===================== Entry points =====================
+
+# [TYPE] Query: every READ operation a client can start from.
+type Query {
+    # One page of ACTIVE products. "= 0" / "= 20" are DEFAULT values for optional arguments.
+    products(category: ProductCategory, page: Int = 0, size: Int = 20): ProductPage!
+    # One product, or null if it isn't found.
+    product(id: ID!): Product
+    # The CALLER's own orders. Requires a token.
+    myOrders(page: Int = 0, size: Int = 20): OrderPage!
+    # One order (the buyer's own, or any order for an ADMIN). Requires a token.
+    order(id: ID!): Order
+}
+
+# [TYPE] Mutation: every WRITE operation.
+type Mutation {
+    # Requires a token. Returns the created order, so the client can pick the fields it wants back.
+    placeOrder(input: PlaceOrderInput!): Order!
+}
+
+# ===================== Enums (the same values as the Java enums) =====================
+
+enum ProductCategory { CLI_TOOL IDE_EXTENSION LIBRARY TEMPLATE API OTHER }
+enum ProductStatus   { ACTIVE ARCHIVED }
+enum OrderStatus     { PLACED CANCELLED }
+
+# ===================== Object types (what can be returned) =====================
+
+type Product {
+    id: ID!
+    sellerId: ID!
+    name: String!
+    description: String!
+    category: ProductCategory!
+    # Money as an exact decimal STRING, e.g. "19.99". Never Float (a double).
+    price: String!
+    status: ProductStatus!
+    # ISO-8601 timestamps, e.g. "2026-11-30T18:00:00Z"
+    createdAt: String!
+    updatedAt: String!
+}
+
+type ProductPage {
+    content: [Product!]!
+    page: Int!
+    size: Int!
+    totalElements: Int!
+    totalPages: Int!
+    first: Boolean!
+    last: Boolean!
+}
+
+type Order {
+    id: ID!
+    buyerId: ID!
+    status: OrderStatus!
+    totalAmount: String!
+    createdAt: String!
+    items: [OrderItem!]!
+}
+
+type OrderItem {
+    productId: ID!
+    # SNAPSHOT values: what was true at purchase time
+    productName: String!
+    sellerId: ID!
+    unitPrice: String!
+    quantity: Int!
+    lineTotal: String!
+    # The product AS IT IS NOW (it may have been renamed, repriced or archived since).
+    # This field needs its own resolver, which is where the N+1 problem shows up.
+    product: Product
+}
+
+type OrderPage {
+    content: [Order!]!
+    page: Int!
+    size: Int!
+    totalElements: Int!
+    totalPages: Int!
+    first: Boolean!
+    last: Boolean!
+}
+
+# ===================== Input types (what can be sent in) =====================
+
+input PlaceOrderInput {
+    items: [OrderLineInput!]!
+}
+
+input OrderLineInput {
+    productId: ID!
+    quantity: Int!
+}

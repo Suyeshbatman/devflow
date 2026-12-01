@@ -21,6 +21,17 @@ spring:
         # Hibernate loads the items for up to 50 orders in ONE query (WHERE order_id IN (...)).
         default_batch_fetch_size: 50
 
+  graphql:
+    http:
+      # The endpoint URL. The default is /graphql, but each service gets its own prefix, so a
+      # future GraphQL API in another service won't clash at the gateway.
+      path: /api/marketplace/graphql
+    graphiql:
+      # GraphiQL: a browser playground with autocomplete and schema docs.
+      # Great for learning; it would normally be switched off in production.
+      enabled: true
+      path: /api/marketplace/graphiql
+
   data:
     web:
       pageable:
