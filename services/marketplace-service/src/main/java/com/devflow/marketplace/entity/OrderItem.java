@@ -28,7 +28,7 @@ public class OrderItem {
     private UUID productId;
 
     @Column(name = "product_name", nullable = false, length = 120, updatable = false)
-    private String prodctName;
+    private String productName;
 
     @Column(name = "seller_id", nullable = false, updatable = false)
     private UUID sellerId;
@@ -46,7 +46,7 @@ public class OrderItem {
     OrderItem(Order order, Product product, int quantity){
         this.order = order;
         this.productId = product.getId();
-        this.prodctName = product.getName();
+        this.productName = product.getName();
         this.sellerId = product.getSellerId();
         this.unitPrice = product.getPrice();
         this.quantity = quantity;
@@ -70,8 +70,8 @@ public class OrderItem {
         return productId;
     }
 
-    public String getProdctName() {
-        return prodctName;
+    public String getProductName() {
+        return productName;
     }
 
     public UUID getSellerId() {

@@ -10,7 +10,7 @@ import java.util.UUID;
 // [RECORD] What the API returns for one product.
 public record ProductResponse (
         UUID id,
-        UUID seller_id,
+        UUID sellerId,
         String name,
         String description,
         ProductCategory category,
