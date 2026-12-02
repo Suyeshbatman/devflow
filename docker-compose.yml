@@ -24,5 +24,49 @@ services:
       timeout: 5s
       retries: 5
 
+  kafka:
+    # The official Apache Kafka image, pinned to a version.
+    image: apache/kafka:4.1.1
+    container_name: devflow-kafka
+    restart: unless-stopped
+    ports:
+      # Apps on your PC (our Spring services) connect to localhost:9092.
+      - "9092:9092"
+    environment:
+      # This node's unique id in the cluster.
+      KAFKA_NODE_ID: 1
+      # KRaft mode: one process acts as both the BROKER (stores events) and the CONTROLLER (manages the cluster).
+      KAFKA_PROCESS_ROLES: broker,controller
+      # A fixed cluster id. A KRaft cluster needs one; any base64-style id works for local dev.
+      CLUSTER_ID: "4L6g3nShT-eMCtK--X86sw"
+      # Where Kafka LISTENS (binds), as NAME://host:port:
+      #   HOST        → for apps on your PC
+      #   DOCKER      → for other containers (later phases)
+      #   CONTROLLER  → internal cluster management
+      KAFKA_LISTENERS: HOST://0.0.0.0:9092,DOCKER://0.0.0.0:19092,CONTROLLER://0.0.0.0:9093
+      # The addresses Kafka TELLS clients to use. They must be reachable from where each client runs.
+      KAFKA_ADVERTISED_LISTENERS: HOST://localhost:9092,DOCKER://kafka:19092
+      # All three listeners use unencrypted PLAINTEXT (local development only).
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: HOST:PLAINTEXT,DOCKER:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: DOCKER
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      # The controllers that vote on cluster decisions: just this node.
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      # Kafka's internal topics default to 3 copies; with ONE broker, that must be 1.
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      # Start consumers immediately (the default 3-second wait is pointless with one broker).
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      # Don't create topics automatically when someone writes to a misspelled name.
+      # Topics are created deliberately, by our application code.
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+    healthcheck:
+      # "Healthy" = the broker answers API requests.
+      test: [ "CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1" ]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+
 volumes:
   postgres-data:

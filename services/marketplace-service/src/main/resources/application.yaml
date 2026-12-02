@@ -32,6 +32,27 @@ spring:
       enabled: true
       path: /api/marketplace/graphiql
 
+  kafka:
+    # Where to find the broker. The variable lets Docker/Kubernetes point at "kafka:19092" later.
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      # The KEY (the order id) is plain text.
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      # The VALUE (the event record) becomes JSON. Spring Boot 4 uses Jackson 3, and the Jackson 3
+      # version of this class is JacksonJsonSerializer (the older JsonSerializer is deprecated).
+      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+      # acks=all: the broker confirms only once the event is safely stored. (This is already
+      # Kafka's default; written out to make it visible.)
+      acks: all
+      properties:
+        # Don't put our Java class name in message headers. Consumers in OTHER services
+        # don't have our classes; the JSON itself is the contract.
+        spring.json.add.type.headers: false
+        # Never retry a duplicate (Kafka's default since 3.0; written out to make it visible).
+        enable.idempotence: true
+        # If Kafka is unreachable, give up after 5s instead of blocking for the default 60s.
+        max.block.ms: 5000
+
   data:
     web:
       pageable:

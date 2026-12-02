@@ -24,6 +24,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import org.springframework.context.ApplicationEventPublisher;
 
 // [ANNOTATION] Mockito creates the @Mock fields. No Spring, no database.
 @ExtendWith(MockitoExtension.class)
@@ -38,10 +39,13 @@ public class OrderServiceTest {
 
     private OrderService orderService;            // [FIELD] the REAL class under test
 
+    @Mock
+    private ApplicationEventPublisher eventPublisher;
+
     @BeforeEach
     void setUp() {
         // [CONSTRUCTOR CALL] Hand the fakes in ourselves (constructor injection makes this possible).
-        orderService = new OrderService(orderRepository, productRepository);
+        orderService = new OrderService(orderRepository, productRepository, eventPublisher);
     }
 
     // [STATIC METHOD] A product with a KNOWN id. In real code, Hibernate generates the id on save;
@@ -74,6 +78,8 @@ public class OrderServiceTest {
 
         // [STATIC METHOD CALL] verify(..., never()): save was NEVER called.
         verify(orderRepository, never()).save(any());
+        // A rejected order must never raise an event.
+        verify(eventPublisher, never()).publishEvent(any());
     }
 
     @Test
@@ -90,5 +96,7 @@ public class OrderServiceTest {
                 .isInstanceOf(InvalidOrderException.class)
                 .hasMessageContaining("not available");
         verify(orderRepository, never()).save(any());
+        // A rejected order must never raise an event.
+        verify(eventPublisher, never()).publishEvent(any());
     }
 }

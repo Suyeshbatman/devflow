@@ -15,6 +15,8 @@ import com.devflow.marketplace.security.CurrentUser;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.context.ApplicationEventPublisher;
+import com.devflow.marketplace.event.OrderPlacedEvent;
 
 import java.util.HashSet;
 import java.util.Map;
@@ -29,10 +31,12 @@ public class OrderService {
 
     private final OrderRepository orderRepository;
     private final ProductRepository productRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
-    public OrderService(OrderRepository orderRepository, ProductRepository productRepository){
+    public OrderService(OrderRepository orderRepository, ProductRepository productRepository, ApplicationEventPublisher eventPublisher){
         this.orderRepository = orderRepository;
         this.productRepository = productRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -79,9 +83,16 @@ public class OrderService {
             order.addItem(product, line.quantity());
         }
         // ---- 4. Save ----
-        // [METHOD CALL] save(order): CASCADE ALL means the items are saved too.
-        //   One INSERT for the order plus one per item, all at commit.
-        return OrderResponse.from(orderRepository.save(order));
+        // [LOCAL VARIABLE] save → the id is generated now; INSERTs run at commit.
+        Order saved = orderRepository.save(order);
+
+        // ---- 5. Raise the event (IN MEMORY, inside the transaction) ----
+        // [METHOD CALL] publishEvent(...): registers the event. Because we're inside @Transactional,
+        //   the @TransactionalEventListener holds it until the commit succeeds, then sends it to Kafka.
+        //   The service doesn't know Kafka exists, so it stays easy to unit test.
+        eventPublisher.publishEvent(OrderPlacedEvent.from(saved));
+
+        return OrderResponse.from(saved);
     }
 
     // [ANNOTATION] + [METHOD] One order: visible to its buyer or an ADMIN, and to nobody else.
