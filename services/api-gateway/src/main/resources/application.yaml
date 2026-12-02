@@ -36,6 +36,12 @@ spring:
               predicates:
                 - Path=/api/marketplace/**
 
+            # Route 5: analytics → Analytics Service
+            - id: analytics-service
+              uri: ${ANALYTICS_SERVICE_URL:http://localhost:8083}
+              predicates:
+                - Path=/api/analytics/**
+
 server:
   # The gateway takes the "front door" port. Clients will ONLY use 8080 from now on.
   port: 8088

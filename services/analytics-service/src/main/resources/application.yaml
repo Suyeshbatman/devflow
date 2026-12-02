@@ -1,0 +1,46 @@
+spring:
+  application:
+    name: analytics-service
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/devflow_analytics}
+    username: ${DB_USERNAME:devflow}
+    password: ${DB_PASSWORD:devflow_dev_pw}
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      # The consumer GROUP. Kafka tracks this group's offsets separately from any other group.
+      group-id: analytics-service
+      # A NEW group (with no committed offsets) starts at the BEGINNING, so past orders get processed too.
+      auto-offset-reset: earliest
+      # We read the value as plain TEXT and parse the JSON ourselves. Broken JSON then becomes a normal,
+      # catchable error in OUR code (and the original text can go to the dead-letter topic untouched).
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    producer:
+      # Only used to publish failed messages to the dead-letter topic, as the same raw text.
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+
+server:
+  port: 8083
+
+devflow:
+  jwt:
+    secret: ${JWT_SECRET:z5TYr6YODmBBRr6G2juMzMFHNcAp9PPct3xy9LRiPd8=}
+    issuer: devflow-user-service
+
+management:
+  endpoint:
+    health:
+      show-details: always

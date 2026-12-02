@@ -6,3 +6,4 @@
 -- [DDL] CREATE DATABASE: a separate database on the same server, owned by the
 -- user running this script (POSTGRES_USER = devflow).
 CREATE DATABASE devflow_marketplace;
+CREATE DATABASE devflow_analytics;
