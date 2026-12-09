@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>DevFlow live notifications</title>
+    <!-- STOMP client library for the browser, loaded from a public CDN. It provides the global "StompJs". -->
+    <script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7/bundles/stomp.umd.min.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 760px; margin: 32px auto; padding: 0 16px; }
+        textarea { width: 100%; height: 90px; font-family: Consolas, monospace; font-size: 12px; }
+        button { padding: 8px 16px; margin: 8px 8px 8px 0; }
+        #status { font-weight: bold; }
+        .note { border-left: 4px solid #2e75b6; background: #f3f7fc; padding: 10px 12px; margin: 8px 0; }
+        .note small { color: #666; }
+    </style>
+</head>
+<body>
+<h2>DevFlow live notifications</h2>
+<p>Paste a JWT (from <code>/api/auth/login</code>), then connect.</p>
+<textarea id="token" placeholder="eyJhbGciOi..."></textarea>
+<div>
+    <button onclick="connect()">Connect</button>
+    <button onclick="disconnect()">Disconnect</button>
+    Status: <span id="status">disconnected</span>
+</div>
+<h3>Notifications</h3>
+<div id="list"></div>
+
+<script>
+    // One STOMP client for the page (null until connected).
+    let client = null;
+
+    function setStatus(text) { document.getElementById('status').textContent = text; }
+
+    function connect() {
+        const token = document.getElementById('token').value.trim();
+        client = new StompJs.Client({
+            // The WebSocket URL: the same host as this page, path /ws.
+            brokerURL: 'ws://' + location.host + '/ws',
+            // Headers for the STOMP CONNECT frame. Our StompAuthChannelInterceptor reads "Authorization".
+            connectHeaders: { Authorization: 'Bearer ' + token },
+            // Don't keep reconnecting if the token is rejected.
+            reconnectDelay: 0,
+            onConnect: () => {
+                setStatus('connected');
+                // SUBSCRIBE to MY personal queue. Spring maps "/user/queue/..." to this session's own queue.
+                client.subscribe('/user/queue/notifications', (message) => {
+                    const n = JSON.parse(message.body);   // the SaleNotification JSON
+                    const div = document.createElement('div');
+                    div.className = 'note';
+                    div.innerHTML = '<b>' + n.message + '</b><br>' +
+                        '$' + n.amount + ' · ' + n.unitsSold + ' unit(s) · <small>order ' + n.orderId +
+                        ' · ' + n.occurredAt + '</small>';
+                    document.getElementById('list').prepend(div);
+                });
+            },
+            // The server sent an ERROR frame (e.g. a bad token).
+            onStompError: (frame) => setStatus('rejected: ' + (frame.headers.message || 'error')),
+            onWebSocketClose: () => { if (document.getElementById('status').textContent === 'connected') setStatus('disconnected'); }
+        });
+        setStatus('connecting...');
+        client.activate();   // opens the WebSocket, then sends CONNECT
+    }
+
+    function disconnect() {
+        if (client) client.deactivate();
+        setStatus('disconnected');
+    }
+</script>
+</body>
+</html>

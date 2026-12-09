@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: notification-service
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      # Its OWN group: it receives every event independently of analytics.
+      group-id: notification-service
+      # A NEW group starts at the END of the topic: no alerts for old orders.
+      auto-offset-reset: latest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+server:
+  port: 8084
+
+devflow:
+  jwt:
+    secret: ${JWT_SECRET:z5TYr6YODmBBRr6G2juMzMFHNcAp9PPct3xy9LRiPd8=}
+    issuer: devflow-user-service
+
+management:
+  endpoint:
+    health:
+      show-details: always
