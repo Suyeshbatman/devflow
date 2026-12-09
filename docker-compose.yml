@@ -68,5 +68,20 @@ services:
       timeout: 10s
       retries: 10
 
+  redis:
+    # The official Redis image, pinned to a major version.
+    image: redis:8
+    container_name: devflow-redis
+    restart: unless-stopped
+    ports:
+      # Redis's standard port.
+      - "6379:6379"
+    healthcheck:
+      # redis-cli ping → "PONG" when it's ready.
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
 volumes:
   postgres-data:

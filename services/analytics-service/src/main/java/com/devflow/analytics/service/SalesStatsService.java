@@ -10,6 +10,9 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.devflow.analytics.cache.CacheNames;
+import com.devflow.analytics.dto.TopProducts;
+import org.springframework.cache.annotation.Cacheable;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
@@ -48,6 +51,7 @@ public class SalesStatsService {
         return true;
     }
 
+    @Cacheable(cacheNames = CacheNames.SELLER_STATS)
     // [ANNOTATION] + [METHOD] The current user's seller stats (all zeros if they've sold nothing).
     @Transactional(readOnly = true)
     public SellerStatsResponse sellerStats(UUID sellerId) {
@@ -56,15 +60,15 @@ public class SalesStatsService {
                 // [METHOD CALL] orElseGet(...) + [LAMBDA]: no row → build the "empty" response instead.
                 .orElseGet(() -> SellerStatsResponse.empty(sellerId));
     }
-
+    @Cacheable(cacheNames = CacheNames.TOP_PRODUCTS)
     // [ANNOTATION] + [METHOD] The top N products by revenue.
     @Transactional(readOnly = true)
-    public List<ProductStatsResponse> topProducts(int limit) {
+    public TopProducts topProducts(int limit) {
         // [LOCAL VARIABLE] Clamp to 1..50.
         int safeLimit = Math.min(Math.max(limit, 1), 50);
-        return productSales.findAll(PageRequest.of(0, safeLimit, Sort.by(Sort.Direction.DESC, "revenue")))
-                .map(ProductStatsResponse::from)
-                // [METHOD CALL] Page.getContent(): just the list of items.
-                .getContent();
+        return new TopProducts(
+                productSales.findAll(PageRequest.of(0, safeLimit, Sort.by(Sort.Direction.DESC, "revenue")))
+                        .map(ProductStatsResponse::from)
+                        .getContent());
     }
 }

@@ -9,6 +9,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
+import com.devflow.analytics.cache.StatsCacheEvictor;
 
 @Component
 // [CLASS] The entry point for OrderPlaced events. It stays thin: parse → validate → delegate.
@@ -18,10 +19,12 @@ public class OrderPlacedListener {
     // FIELDS
     private final JsonMapper jsonMapper;
     private final SalesStatsService statsService;
+    private final StatsCacheEvictor cacheEvictor;
     //CONSTRUCTOR
-    public OrderPlacedListener(JsonMapper jsonMapper, SalesStatsService statsService){
+    public OrderPlacedListener(JsonMapper jsonMapper, SalesStatsService statsService, StatsCacheEvictor cacheEvictor){
         this.jsonMapper = jsonMapper;
         this.statsService = statsService;
+        this.cacheEvictor = cacheEvictor;
     }
 
     // [ANNOTATION] Subscribe to the topic. The group id comes from application.yaml (analytics-service).
@@ -40,6 +43,8 @@ public class OrderPlacedListener {
         boolean applied = statsService.recordOrder(event);
 
         if(applied){
+            // [METHOD CALL] Evict AFTER the commit, so the next read is guaranteed to see the new numbers.
+            cacheEvictor.evictAfterOrder(event);
             log.info("Applied order {} (event {}) from partition {} offset {}",
                     event.orderId(), event.eventId(), record.partition(), record.offset());
         }else{

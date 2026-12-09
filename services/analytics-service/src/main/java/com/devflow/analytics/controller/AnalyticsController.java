@@ -30,7 +30,7 @@ public class AnalyticsController {
     @GetMapping("/products/top")
     // [METHOD] [PARAMETER] limit: optional, defaulting to 5.
     public List<ProductStatsResponse> topProducts(@RequestParam(defaultValue = "5") int limit){
-        return statsService.topProducts(limit);
+        return statsService.topProducts(limit).products();
     }
 
 }
