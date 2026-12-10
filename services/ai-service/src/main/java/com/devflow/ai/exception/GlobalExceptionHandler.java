@@ -1,6 +1,7 @@
 package com.devflow.ai.exception;
 
 import com.devflow.ai.provider.AiProviderException;
+import com.devflow.ai.review.InvalidAiOutputException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.validation.FieldError;
@@ -38,6 +39,15 @@ public class GlobalExceptionHandler {
         };
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, ex.getMessage());
         problem.setTitle("AI provider error");
+        return problem;
+    }
+
+    // [ANNOTATION] + [METHOD] The AI answered, but its answer failed validation twice → 502.
+    @ExceptionHandler(InvalidAiOutputException.class)
+    public ProblemDetail handleInvalidOutput(InvalidAiOutputException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_GATEWAY,
+                "The AI returned an invalid review: " + ex.getMessage());
+        problem.setTitle("Invalid AI output");
         return problem;
     }
 }

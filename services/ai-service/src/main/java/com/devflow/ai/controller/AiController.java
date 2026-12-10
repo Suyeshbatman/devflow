@@ -4,6 +4,7 @@ import com.devflow.ai.dto.PromptRequest;
 import com.devflow.ai.dto.PromptResponse;
 import com.devflow.ai.provider.AiPrompt;
 import com.devflow.ai.provider.AiProvider;
+import com.devflow.ai.provider.AiTask;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -40,7 +41,7 @@ public class AiController {
     @PostMapping("/prompt")
     public PromptResponse prompt(@Valid @RequestBody PromptRequest request) {
         // [LOCAL VARIABLE] + [CONSTRUCTOR CALL] Build our provider-neutral prompt, with a small answer cap.
-        AiPrompt prompt = new AiPrompt(PLAYGROUND_SYSTEM, request.prompt(), 512);
+        AiPrompt prompt = new AiPrompt(PLAYGROUND_SYSTEM, request.prompt(), 512, AiTask.GENERAL);
         return PromptResponse.from(aiProvider.complete(prompt));
     }
 }

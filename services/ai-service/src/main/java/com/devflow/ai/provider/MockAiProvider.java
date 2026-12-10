@@ -1,29 +1,50 @@
 package com.devflow.ai.provider;
 
-// @ConditionalOnProperty: an ANNOTATION. "Create this bean ONLY if a setting has a given value."
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.json.JsonMapper;
 
 @Component
-// matchIfMissing = true: ALSO active when the setting is absent → mock by default.
 @ConditionalOnProperty(name = "devflow.ai.provider", havingValue = "mock", matchIfMissing = true)
-// [CLASS] A fake AI: deterministic, free and instant. Perfect for development and tests.
 public class MockAiProvider implements AiProvider {
 
-    // [ANNOTATION] + [METHOD] The implementation of the interface method.
+    // [FIELD]
+    private final JsonMapper jsonMapper;
+
+    // [CONSTRUCTOR]
+    public MockAiProvider(JsonMapper jsonMapper) {
+        this.jsonMapper = jsonMapper;
+    }
+
+    // [ANNOTATION] + [METHOD]
     @Override
     public AiCompletion complete(AiPrompt prompt) {
-        // [LOCAL VARIABLE] A predictable answer that shows WHAT it received (handy for debugging).
-        String preview = prompt.userMessage().length() > 80
-                ? prompt.userMessage().substring(0, 80) + "..."
-                : prompt.userMessage();
-        String text = "[mock] I received " + prompt.userMessage().length()
-                + " characters: \"" + preview + "\"";
-
-        // [CONSTRUCTOR CALL] Rough token estimates (~4 characters per token), so cost fields are never empty.
+        // [LOCAL VARIABLE] A SWITCH EXPRESSION on the task enum → the fake answer text.
+        String text = switch (prompt.task()) {
+            case CODE_REVIEW -> fakeReview(prompt.userMessage());
+            case GENERAL -> echo(prompt.userMessage());
+        };
         return new AiCompletion(text, name(), "mock-model",
                 estimateTokens(prompt.system()) + estimateTokens(prompt.userMessage()),
                 estimateTokens(text), false);
+    }
+
+    // [METHOD] A review answer as JSON text, plus the test switches.
+    private String fakeReview(String userMessage) {
+        boolean isRepairAttempt = userMessage.contains("Your previous answer was not valid");
+        if (userMessage.contains(MockCodeReviewer.FORCE_ALWAYS_INVALID)
+                || (userMessage.contains(MockCodeReviewer.FORCE_INVALID_ONCE) && !isRepairAttempt)) {
+            // Deliberately broken: chatty text + JSON that's cut off.
+            return "Sure! Here is my review: {\"summary\": \"Looks fine\", \"score\": ";
+        }
+        // [METHOD CALL] Object → JSON text, as a real model would answer.
+        return jsonMapper.writeValueAsString(MockCodeReviewer.review(userMessage));
+    }
+
+    // [STATIC METHOD] The old echo behavior for GENERAL prompts.
+    private static String echo(String userMessage) {
+        String preview = userMessage.length() > 80 ? userMessage.substring(0, 80) + "..." : userMessage;
+        return "[mock] I received " + userMessage.length() + " characters: \"" + preview + "\"";
     }
 
     // [ANNOTATION] + [METHOD]
@@ -32,7 +53,7 @@ public class MockAiProvider implements AiProvider {
         return "mock";
     }
 
-    // [STATIC METHOD] A crude estimate, good enough for a mock: roughly 4 characters per token.
+    // [STATIC METHOD]
     private static int estimateTokens(String text) {
         return text == null ? 0 : Math.max(1, text.length() / 4);
     }
