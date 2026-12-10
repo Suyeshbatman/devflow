@@ -22,6 +22,8 @@ public class MockAiProvider implements AiProvider {
         // [LOCAL VARIABLE] A SWITCH EXPRESSION on the task enum → the fake answer text.
         String text = switch (prompt.task()) {
             case CODE_REVIEW -> fakeReview(prompt.userMessage());
+            case PR_CHUNK_NOTES -> MockPrSummarizer.notes(prompt.userMessage());
+            case PR_SUMMARY -> jsonMapper.writeValueAsString(MockPrSummarizer.summarize(prompt.userMessage()));
             case GENERAL -> echo(prompt.userMessage());
         };
         return new AiCompletion(text, name(), "mock-model",

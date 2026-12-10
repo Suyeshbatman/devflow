@@ -1,7 +1,8 @@
 package com.devflow.ai.exception;
 
+import com.devflow.ai.pr.InvalidDiffException;
 import com.devflow.ai.provider.AiProviderException;
-import com.devflow.ai.review.InvalidAiOutputException;
+import com.devflow.ai.structured.InvalidAiOutputException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.validation.FieldError;
@@ -48,6 +49,14 @@ public class GlobalExceptionHandler {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_GATEWAY,
                 "The AI returned an invalid review: " + ex.getMessage());
         problem.setTitle("Invalid AI output");
+        return problem;
+    }
+
+    // [ANNOTATION] + [METHOD] 400: the input isn't a git diff.
+    @ExceptionHandler(InvalidDiffException.class)
+    public ProblemDetail handleInvalidDiff(InvalidDiffException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+        problem.setTitle("Invalid diff");
         return problem;
     }
 }

@@ -1,4 +1,4 @@
-package com.devflow.ai.review;
+package com.devflow.ai.structured;
 
 // [CLASS]
 public class InvalidAiOutputException extends RuntimeException {
