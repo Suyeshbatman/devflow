@@ -1,0 +1,43 @@
+package com.devflow.ai.exception;
+
+import com.devflow.ai.provider.AiProviderException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+@RestControllerAdvice
+// [CLASS]
+public class GlobalExceptionHandler {
+
+    // [ANNOTATION] + [METHOD] 400: invalid input.
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ProblemDetail handleValidation(MethodArgumentNotValidException ex) {
+        Map<String, String> errors = new LinkedHashMap<>();
+        for (FieldError fe : ex.getBindingResult().getFieldErrors()) {
+            errors.putIfAbsent(fe.getField(), fe.getDefaultMessage());
+        }
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "One or more fields are invalid");
+        problem.setTitle("Validation failed");
+        problem.setProperty("errors", errors);
+        return problem;
+    }
+
+    // [ANNOTATION] + [METHOD] Upstream (AI provider) failures → 502 / 503 / 504.
+    @ExceptionHandler(AiProviderException.class)
+    public ProblemDetail handleProvider(AiProviderException ex) {
+        // [LOCAL VARIABLE] A SWITCH EXPRESSION: each case produces a value (Java 14+).
+        HttpStatus status = switch (ex.kind()) {
+            case REJECTED -> HttpStatus.BAD_GATEWAY;            // 502
+            case UNAVAILABLE -> HttpStatus.SERVICE_UNAVAILABLE; // 503
+            case TIMEOUT -> HttpStatus.GATEWAY_TIMEOUT;         // 504
+        };
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, ex.getMessage());
+        problem.setTitle("AI provider error");
+        return problem;
+    }
+}

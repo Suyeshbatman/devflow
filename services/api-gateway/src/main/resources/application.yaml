@@ -42,6 +42,12 @@ spring:
               predicates:
                 - Path=/api/analytics/**
 
+            # Route 6: AI → AI Service
+            - id: ai-service
+              uri: ${AI_SERVICE_URL:http://localhost:8085}
+              predicates:
+                - Path=/api/ai/**
+
 server:
   # The gateway takes the "front door" port. Clients will ONLY use 8080 from now on.
   port: 8088

@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: ai-service
+
+server:
+  port: 8085
+
+devflow:
+  jwt:
+    # The real shared secret (not the placeholder!), or set JWT_SECRET in the terminal.
+    secret: ${JWT_SECRET:z5TYr6YODmBBRr6G2juMzMFHNcAp9PPct3xy9LRiPd8=}
+    issuer: devflow-user-service
+
+  ai:
+    # Which provider to use: "mock" (free, the default) or "claude" (real API calls, costs money).
+    provider: ${AI_PROVIDER:mock}
+    claude:
+      # NO default value: the key must come from the ANTHROPIC_API_KEY environment variable.
+      api-key: ${ANTHROPIC_API_KEY:}
+      base-url: https://api.anthropic.com
+      # The API version header Anthropic's docs use in their examples.
+      api-version: 2023-06-01
+      # The smallest/cheapest current model is a good default for development.
+      model: ${AI_MODEL:claude-haiku-5-5}
+      # The upper limit on answer length, and our main cost control.
+      max-tokens: 1024
+      # How long to wait for Claude before giving up (→ 504).
+      timeout: 30s
+
+management:
+  endpoint:
+    health:
+      show-details: always
