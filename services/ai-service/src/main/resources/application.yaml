@@ -1,6 +1,12 @@
 spring:
   application:
     name: ai-service
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 500ms
+      connect-timeout: 500ms
 
 server:
   port: 8085
@@ -26,6 +32,19 @@ devflow:
       max-tokens: 1024
       # How long to wait for Claude before giving up (→ 504).
       timeout: 30s
+    retry:
+      # Total attempts per call (1 original + 2 retries).
+      max-attempts: 3
+      # The first wait; it doubles after each failure (1s → 2s → 4s...).
+      initial-delay: 1s
+      # Never wait longer than this for a single retry.
+      max-delay: 8s
+    rate-limit:
+        # Per user, per clock hour. An env var lets you lower it for testing.
+        requests-per-hour: ${AI_RATE_LIMIT_PER_HOUR:20}
+    cache:
+        # How long a validated result is reused for an identical request.
+        ttl: 24h
 
 management:
   endpoint:

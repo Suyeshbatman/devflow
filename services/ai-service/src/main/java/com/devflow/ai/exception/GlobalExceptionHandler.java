@@ -2,9 +2,12 @@ package com.devflow.ai.exception;
 
 import com.devflow.ai.pr.InvalidDiffException;
 import com.devflow.ai.provider.AiProviderException;
+import com.devflow.ai.ratelimit.RateLimitExceededException;
 import com.devflow.ai.structured.InvalidAiOutputException;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -58,5 +61,16 @@ public class GlobalExceptionHandler {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
         problem.setTitle("Invalid diff");
         return problem;
+    }
+
+    // [ANNOTATION] + [METHOD] 429 Too Many Requests, telling the client when it may try again.
+    @ExceptionHandler(RateLimitExceededException.class)
+    public ResponseEntity<ProblemDetail> handleRateLimit(RateLimitExceededException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS, ex.getMessage());
+        problem.setTitle("Rate limit exceeded");
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                // [CONSTANT] HttpHeaders.RETRY_AFTER = "Retry-After"
+                .header(HttpHeaders.RETRY_AFTER, String.valueOf(ex.retryAfterSeconds()))
+                .body(problem);
     }
 }

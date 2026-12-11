@@ -12,23 +12,24 @@ import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.stream.Collectors;
 
 @Component
 @ConditionalOnProperty(name = "devflow.ai.provider", havingValue = "claude")
 // [CLASS] The real thing: calls POST https://api.anthropic.com/v1/messages.
-public class ClaudeAiProvider implements AiProvider {
+public class ClaudeAiBackend implements AiBackend {
 
     // [CONSTANT]
-    private static final Logger log = LoggerFactory.getLogger(ClaudeAiProvider.class);
+    private static final Logger log = LoggerFactory.getLogger(ClaudeAiBackend.class);
 
     // [FIELD]s
     private final RestClient claudeRestClient;
     private final AiProperties.Claude settings;
 
     // [CONSTRUCTOR] The RestClient bean from ClaudeClientConfig + the settings.
-    public ClaudeAiProvider(RestClient claudeRestClient, AiProperties properties) {
+    public ClaudeAiBackend(RestClient claudeRestClient, AiProperties properties) {
         this.claudeRestClient = claudeRestClient;
         this.settings = properties.claude();
     }
@@ -58,11 +59,11 @@ public class ClaudeAiProvider implements AiProvider {
             // Claude ANSWERED with an error status. Note: we log the status, never the key or the headers.
             int status = ex.getStatusCode().value();
             log.warn("Claude API returned {}: {}", status, ex.getResponseBodyAsString());
-            // 429 = rate-limited, 529 = overloaded, 5xx = their side broke → "try later".
             AiProviderException.Kind kind = (status == 429 || status >= 500)
                     ? AiProviderException.Kind.UNAVAILABLE
                     : AiProviderException.Kind.REJECTED;
-            throw new AiProviderException(kind, "AI provider returned HTTP " + status, ex);
+            // NEW: the server's own "wait this long" hint, if it sent one.
+            throw new AiProviderException(kind, "AI provider returned HTTP " + status, ex, retryAfter(ex));
         } catch (ResourceAccessException ex) {
             // No usable answer at all: a timeout, or the network is unreachable.
             throw new AiProviderException(AiProviderException.Kind.TIMEOUT,
@@ -84,5 +85,15 @@ public class ClaudeAiProvider implements AiProvider {
     @Override
     public String name() {
         return "claude";
+    }
+
+    // [STATIC METHOD] Read "retry-after: 12" → 12 seconds. Anything unexpected → null (no hint).
+    private static Duration retryAfter(RestClientResponseException ex) {
+        try {
+            String value = ex.getResponseHeaders() == null ? null : ex.getResponseHeaders().getFirst("retry-after");
+            return value == null ? null : Duration.ofSeconds(Long.parseLong(value.trim()));
+        } catch (NumberFormatException e) {
+            return null;     // e.g. an HTTP-date format: ignore it, and use our own backoff
+        }
     }
 }

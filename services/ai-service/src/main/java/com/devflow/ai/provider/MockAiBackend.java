@@ -6,29 +6,39 @@ import tools.jackson.databind.json.JsonMapper;
 
 @Component
 @ConditionalOnProperty(name = "devflow.ai.provider", havingValue = "mock", matchIfMissing = true)
-public class MockAiProvider implements AiProvider {
+public class MockAiBackend implements AiBackend {
 
     // [FIELD]
     private final JsonMapper jsonMapper;
+    // [FIELD] Messages already failed once by MOCK_BUSY_ONCE. ConcurrentHashMap.newKeySet() = a THREAD-SAFE Set.
+    private final java.util.Set<String> failedOnce = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     // [CONSTRUCTOR]
-    public MockAiProvider(JsonMapper jsonMapper) {
+    public MockAiBackend(JsonMapper jsonMapper) {
         this.jsonMapper = jsonMapper;
     }
 
     // [ANNOTATION] + [METHOD]
     @Override
     public AiCompletion complete(AiPrompt prompt) {
-        // [LOCAL VARIABLE] A SWITCH EXPRESSION on the task enum → the fake answer text.
+        String msg = prompt.userMessage();
+        // ---- Test switches: simulate a busy provider ----
+        if (msg.contains("MOCK_BUSY_ALWAYS")) {
+            throw new AiProviderException(AiProviderException.Kind.UNAVAILABLE, "Mock provider is busy", null);
+        }
+        // Set.add returns true the FIRST time a value is added → fail only that first time.
+        if (msg.contains("MOCK_BUSY_ONCE") && failedOnce.add(msg)) {
+            throw new AiProviderException(AiProviderException.Kind.UNAVAILABLE, "Mock provider is busy (once)", null);
+        }
+
         String text = switch (prompt.task()) {
-            case CODE_REVIEW -> fakeReview(prompt.userMessage());
-            case PR_CHUNK_NOTES -> MockPrSummarizer.notes(prompt.userMessage());
-            case PR_SUMMARY -> jsonMapper.writeValueAsString(MockPrSummarizer.summarize(prompt.userMessage()));
-            case GENERAL -> echo(prompt.userMessage());
+            case CODE_REVIEW -> fakeReview(msg);
+            case PR_CHUNK_NOTES -> MockPrSummarizer.notes(msg);
+            case PR_SUMMARY -> jsonMapper.writeValueAsString(MockPrSummarizer.summarize(msg));
+            case GENERAL -> echo(msg);
         };
         return new AiCompletion(text, name(), "mock-model",
-                estimateTokens(prompt.system()) + estimateTokens(prompt.userMessage()),
-                estimateTokens(text), false);
+                estimateTokens(prompt.system()) + estimateTokens(msg), estimateTokens(text), false);
     }
 
     // [METHOD] A review answer as JSON text, plus the test switches.
