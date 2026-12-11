@@ -46,3 +46,6 @@ Thumbs.db
 
 # Temporary request bodies generated while testing
 tmp-*.json
+
+# Runtime logs and PID files written by scripts/start-all.ps1
+logs/
