@@ -49,4 +49,5 @@ public class OutboxEvent {
     public String getTopic() { return topic; }
     public String getMessageKey() { return messageKey; }
     public String getPayload() { return payload; }
+    public java.time.Instant getPublishedAt() { return publishedAt; }
 }
