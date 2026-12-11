@@ -8,8 +8,34 @@ spring:
       timeout: 500ms
       connect-timeout: 500ms
 
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/devflow_ai}
+    username: ${DB_USERNAME:devflow}
+    password: ${DB_PASSWORD:devflow_dev_pw}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+        # The outbox already stores the payload as JSON TEXT, so we just send Strings.
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      properties:
+        max.block.ms: 5000
+    consumer:
+      group-id: ai-job-worker
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
 server:
   port: 8085
+
+outbox:
+  # How often the relay looks for unpublished events, in milliseconds.
+  poll-interval-ms: 500
 
 devflow:
   jwt:

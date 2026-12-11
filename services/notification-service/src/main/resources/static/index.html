@@ -45,12 +45,19 @@
                 setStatus('connected');
                 // SUBSCRIBE to MY personal queue. Spring maps "/user/queue/..." to this session's own queue.
                 client.subscribe('/user/queue/notifications', (message) => {
-                    const n = JSON.parse(message.body);   // the SaleNotification JSON
+                    const n = JSON.parse(message.body);
                     const div = document.createElement('div');
                     div.className = 'note';
-                    div.innerHTML = '<b>' + n.message + '</b><br>' +
-                        '$' + n.amount + ' · ' + n.unitsSold + ' unit(s) · <small>order ' + n.orderId +
-                        ' · ' + n.occurredAt + '</small>';
+                    if (n.type === 'AI_JOB') {
+                        // AI job finished: show the status and the job id (to look up with GET /api/ai/jobs/{id}).
+                        div.innerHTML = '<b>' + n.message + '</b><br>' +
+                            'status ' + n.status + ' · <small>job ' + n.jobId + ' · ' + n.occurredAt + '</small>';
+                    } else {
+                        // SALE (the original behavior)
+                        div.innerHTML = '<b>' + n.message + '</b><br>' +
+                            '$' + n.amount + ' · ' + n.unitsSold + ' unit(s) · <small>order ' + n.orderId +
+                            ' · ' + n.occurredAt + '</small>';
+                    }
                     document.getElementById('list').prepend(div);
                 });
             },

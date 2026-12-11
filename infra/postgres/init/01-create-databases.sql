@@ -7,3 +7,4 @@
 -- user running this script (POSTGRES_USER = devflow).
 CREATE DATABASE devflow_marketplace;
 CREATE DATABASE devflow_analytics;
+CREATE DATABASE devflow_ai;

@@ -23,11 +23,13 @@ public class MockAiBackend implements AiBackend {
     public AiCompletion complete(AiPrompt prompt) {
         String msg = prompt.userMessage();
         // ---- Test switches: simulate a busy provider ----
-        if (msg.contains("MOCK_BUSY_ALWAYS")) {
+        // Test switches apply only to CODE_REVIEW / GENERAL prompts, so a DIFF that merely CONTAINS
+        // these words (e.g. a diff of this very file) can't trigger them.
+        boolean switchesAllowed = prompt.task() == AiTask.CODE_REVIEW || prompt.task() == AiTask.GENERAL;
+        if (switchesAllowed && msg.contains("MOCK_BUSY_ALWAYS")) {
             throw new AiProviderException(AiProviderException.Kind.UNAVAILABLE, "Mock provider is busy", null);
         }
-        // Set.add returns true the FIRST time a value is added → fail only that first time.
-        if (msg.contains("MOCK_BUSY_ONCE") && failedOnce.add(msg)) {
+        if (switchesAllowed && msg.contains("MOCK_BUSY_ONCE") && failedOnce.add(msg)) {
             throw new AiProviderException(AiProviderException.Kind.UNAVAILABLE, "Mock provider is busy (once)", null);
         }
 

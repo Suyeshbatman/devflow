@@ -1,5 +1,6 @@
 package com.devflow.ai.exception;
 
+import com.devflow.ai.job.JobNotFoundException;
 import com.devflow.ai.pr.InvalidDiffException;
 import com.devflow.ai.provider.AiProviderException;
 import com.devflow.ai.ratelimit.RateLimitExceededException;
@@ -72,5 +73,13 @@ public class GlobalExceptionHandler {
                 // [CONSTANT] HttpHeaders.RETRY_AFTER = "Retry-After"
                 .header(HttpHeaders.RETRY_AFTER, String.valueOf(ex.retryAfterSeconds()))
                 .body(problem);
+    }
+
+    // [ANNOTATION] + [METHOD] 404: the job is missing, or not yours.
+    @ExceptionHandler(JobNotFoundException.class)
+    public ProblemDetail handleJobNotFound(JobNotFoundException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+        problem.setTitle("AI job not found");
+        return problem;
     }
 }
