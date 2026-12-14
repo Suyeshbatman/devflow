@@ -150,3 +150,19 @@ async function readProblem(response: Response): Promise<ProblemDetail | null> {
         return null
     }
 }
+
+// [FUNCTION] Extracts the per-field messages from a 400 validation error.
+//   Returns {} when the error isn't an ApiError or has no "errors" map.
+//   Record<string, string> = an object whose keys and values are strings (like Map<String, String>).
+export function getFieldErrors(err: unknown): Record<string, string> {
+    // [IF] "unknown" forces us to CHECK the type before using it (safer than "any").
+    if (err instanceof ApiError && err.problem !== null) {
+        // [VARIABLE] The extra property from the backend (typed "unknown" by the index signature).
+        const errors = err.problem.errors
+        // [IF] typeof null is "object" in JavaScript (a historic quirk), so we check for null separately.
+        if (typeof errors === 'object' && errors !== null) {
+            return errors as Record<string, string>
+        }
+    }
+    return {}
+}

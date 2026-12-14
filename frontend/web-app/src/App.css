@@ -144,21 +144,124 @@
   color: #b91c1c;
 }
 
-/* ---------- Top bar ---------- */
+/* ---------- Top bar & navigation ---------- */
 
-/* Title/user info on the left, Log out on the right. */
+/* Left group and right group, pushed apart, vertically centered. */
 .topbar {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e5e7eb;
 }
 
-.topbar h1 {
-  margin: 0 0 4px;
+.topbar__left,
+.topbar__right {
+  display: flex;
+  align-items: center;
+  gap: 24px;
 }
 
-.topbar p {
-  margin: 0;
+.brand {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.nav {
+  display: flex;
+  gap: 8px;
+}
+
+/* NavLink renders an <a>; remove the default underline and blue color. */
+.nav__link {
+  padding: 6px 10px;
+  border-radius: 6px;
   color: #4b5563;
+  text-decoration: none;
+}
+
+.nav__link:hover {
+  background: #e5e7eb;
+}
+
+/* Added by our navClass function when the link matches the current URL. */
+.nav__link--active {
+  background: #e0e7ff;
+  color: #3730a3;
+  font-weight: 600;
+}
+
+.topbar__user {
+  color: #4b5563;
+}
+
+/* The area where pages render. */
+.content {
+  padding-top: 24px;
+}
+
+/* ---------- Forms ---------- */
+
+/* Red border on inputs with an error. */
+.input--invalid {
+  border-color: #b91c1c !important;
+}
+
+.field__error {
+  font-weight: 400;
+  font-size: 0.85rem;
+  color: #b91c1c;
+}
+
+/* "No account yet? Create one" under the form. */
+.login__alt {
+  margin: 0;
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+/* A Link styled as a button needs these, since <a> is inline and underlined by default. */
+a.button {
+  display: inline-block;
+  text-align: center;
+  text-decoration: none;
+}
+
+/* ---------- Profile ---------- */
+
+.panel {
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 24px;
+  max-width: 560px;
+}
+
+.panel h2 {
+  margin: 0 0 16px;
+}
+
+/* Two-column grid: labels on the left (auto width), values on the right (the rest). */
+.details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 10px 24px;
+  margin: 0;
+}
+
+.details dt {
+  font-weight: 600;
+  color: #374151;
+}
+
+.details dd {
+  margin: 0;               /* browsers indent <dd> by default */
+  overflow-wrap: anywhere; /* long ids/emails wrap instead of overflowing */
+}
+
+/* Monospaced font for ids. */
+.mono {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.9rem;
 }

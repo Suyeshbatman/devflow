@@ -11,6 +11,13 @@ export type LoginResponse = {
     expiresIn: number // seconds
 }
 
+// [TYPE] Body of POST /api/users/register. Mirrors RegisterRequest.java (email, password, fullName).
+export type RegisterRequest = {
+    email: string
+    password: string
+    fullName: string
+}
+
 // [TYPE] Response of GET /api/users/me. Mirrors UserResponse.java (adjust if yours differs).
 //        A UUID or an Instant arrives in JSON as a string, so both are typed as string here.
 export type UserResponse = {
@@ -18,6 +25,7 @@ export type UserResponse = {
     email: string
     fullName: string
     role: string
+    enabled: boolean
     createdAt: string
 }
 
