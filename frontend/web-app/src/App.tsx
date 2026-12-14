@@ -1,80 +1,98 @@
-// [IMPORT] useState: the React hook that gives a component memory between renders.
-import { useState } from 'react'
-// [IMPORT] Styles for this page (replaced in File 4).
+// [IMPORT] useEffect: run code AFTER rendering (side effects such as fetching data).
+import { useEffect, useState } from 'react'
 import './App.css'
-// [IMPORT] A named import (with braces) of the component we just wrote.
-import { ServiceCard } from './components/ServiceCard'
-// [IMPORT] "import type" brings in ONLY a type. Our tsconfig requires this form for type-only
-//          imports, because types disappear completely when TypeScript becomes JavaScript.
-import type { ServiceInfo } from './components/ServiceCard'
+import { getMe, logout } from './api/auth'
+import { getToken, setUnauthorizedHandler } from './api/client'
+import type { UserResponse } from './api/types'
+import { HomePage } from './pages/HomePage'
+import { LoginPage } from './pages/LoginPage'
 
-// [CONSTANT] Static data for now, defined OUTSIDE the component so it isn't rebuilt on every render.
-//            ServiceInfo[] = "an array of ServiceInfo". TypeScript checks every object below.
-//            Later steps replace hard-coded data like this with data fetched from the gateway.
-const SERVICES: ServiceInfo[] = [
-  { name: 'api-gateway', port: 8088, description: 'Single entry point: checks JWTs and routes requests.', phase: 1 },
-  { name: 'user-service', port: 8081, description: 'Registration, login and JWT issuing.', phase: 1 },
-  { name: 'marketplace-service', port: 8082, description: 'Products, orders and the GraphQL API.', phase: 2 },
-  { name: 'analytics-service', port: 8083, description: 'Consumes order events and builds sales stats.', phase: 3 },
-  { name: 'notification-service', port: 8084, description: 'Pushes live alerts over WebSockets.', phase: 3 },
-  { name: 'ai-service', port: 8085, description: 'AI code review and PR summaries.', phase: 4 },
-]
-
-// [COMPONENT] The root component of the whole app.
+// [COMPONENT]
 function App() {
-  // [HOOK] useState<string | null>(null):
-  //   - the initial value is null (nothing selected)
-  //   - <string | null> = the state holds a service name OR null (a "union type")
-  //   - it returns a pair: the current value, and a function to change it
-  // [DESTRUCTURING] [selected, setSelected] unpacks that pair into two variables.
-  const [selected, setSelected] = useState<string | null>(null)
+    // [HOOK] LAZY initial state: passing a FUNCTION means React calls it only on the first render,
+    //        not on every re-render. Logged in = a non-expired token exists (so refreshing the page keeps you in).
+    const [loggedIn, setLoggedIn] = useState(() => getToken() !== null)
+    // [HOOK] The profile from /api/users/me (null until it has loaded).
+    const [user, setUser] = useState<UserResponse | null>(null)
+    // [HOOK] A message if loading the profile failed for a reason other than 401.
+    const [profileError, setProfileError] = useState<string | null>(null)
 
-  // [FUNCTION] Click handler passed down to every card.
-  //   setSelected(prev => ...) is a "functional update": React gives us the latest value
-  //   as "prev". Clicking the selected card again deselects it (null).
-  // [BG-RENDER 1] Calling setSelected does NOT change the variable immediately: it schedules a re-render.
-  function handleSelect(name: string) {
-    setSelected((prev) => (prev === name ? null : name))
-  }
+    // [EFFECT] Register the "session ended" handler once.
+    //   The empty dependency array [] means: run after the FIRST render only.
+    //   The function we RETURN is the "cleanup": React runs it when the component goes away. [BG-EFFECT 4]
+    useEffect(() => {
+        setUnauthorizedHandler(() => {
+            setLoggedIn(false)
+            setUser(null)
+        })
+        return () => setUnauthorizedHandler(null)
+    }, [])
 
-  // [VARIABLE] Derived data: computed from state on every render instead of stored separately.
-  //            .find returns the first matching element, or undefined if none matches.
-  const current = SERVICES.find((s) => s.name === selected)
+    // [EFFECT] Load the profile whenever we become logged in.
+    //   [loggedIn] = re-run this effect whenever "loggedIn" changes.
+    useEffect(() => {
+        // [IF] Nothing to load when logged out.
+        if (!loggedIn) return
 
-  return (
-      // [JSX] <main> and <header> are semantic HTML elements (better for screen readers than plain divs).
-      <main className="app">
-        <header className="app__header">
-          <h1>DevFlow12</h1>
-          {/* [JSX] Any JS expression works inside {}: here, the array's length. */}
-          <p>Developer platform: {SERVICES.length} services behind one gateway.</p>
-        </header>
+        // [VARIABLE] Guards against setting state after this effect was cleaned up
+        //            (e.g. you logged out while the request was still running).
+        let cancelled = false
 
-        <section className="grid">
-          {/* [LIST] .map turns each data object into a <ServiceCard> element.
-            [KEY] key={...} is REQUIRED on list items: a unique, stable id that lets React
-                  tell which item is which when the list changes. Names are unique, so we use them.
-            [PROPS] We pass the data, a boolean, and our handler function down to each card. */}
-          {SERVICES.map((service) => (
-              <ServiceCard
-                  key={service.name}
-                  service={service}
-                  selected={service.name === selected}
-                  onSelect={handleSelect}
-              />
-          ))}
-        </section>
+        // [PROMISE] .then runs on success, .catch on failure. Same idea as await, written as callbacks.
+        getMe()
+            .then((me) => {
+                if (!cancelled) setUser(me)
+            })
+            .catch((err: unknown) => {
+                // A 401 is already handled by the client (it logs us out). Show anything else.
+                if (!cancelled && !(err instanceof Error && err.name === 'ApiError' && (err as { status?: number }).status === 401)) {
+                    setProfileError('Could not load your profile.')
+                }
+            })
 
-        {/* [CONDITIONAL] A ternary inside JSX: show one text or the other depending on state.
-          `...${...}...` is a JavaScript template string, like "...{$var}..." in PHP. */}
-        <p className="app__footer">
-          {current
-              ? `Selected: ${current.name}, running on http://localhost:${current.port}`
-              : 'Click a service to select it.'}
-        </p>
-      </main>
-  )
+        // [CLEANUP] Runs before the next effect run, or when App unmounts.
+        return () => {
+            cancelled = true
+        }
+    }, [loggedIn])
+
+    // [FUNCTION] Log out: forget the token and reset state, which re-renders to the login page.
+    function handleLogout() {
+        logout()
+        setUser(null)
+        setProfileError(null)
+        setLoggedIn(false)
+    }
+
+    // [IF] Early return: not logged in means show only the login page.
+    if (!loggedIn) {
+        return <LoginPage onLoggedIn={() => setLoggedIn(true)} />
+    }
+
+    return (
+        <main className="app">
+            <header className="topbar">
+                <div>
+                    <h1>DevFlow</h1>
+                    {/* [CONDITIONAL] Three possible states: error, loaded, or still loading. */}
+                    {profileError ? (
+                        <p className="error">{profileError}</p>
+                    ) : user ? (
+                        <p>
+                            Signed in as <strong>{user.fullName}</strong> ({user.email}) · {user.role}
+                        </p>
+                    ) : (
+                        <p>Loading your profile...</p>
+                    )}
+                </div>
+                <button className="button button--secondary" type="button" onClick={handleLogout}>
+                    Log out
+                </button>
+            </header>
+
+            <HomePage />
+        </main>
+    )
 }
 
-// [EXPORT] "export default" = this file's main export; main.tsx imports it as "App".
 export default App

@@ -5,10 +5,6 @@
   padding: 32px 16px;
 }
 
-.app__header h1 {
-  margin: 0 0 4px;         /* top right/left bottom */
-}
-
 /* CSS Grid: as many columns as fit, each at least 260px wide, sharing the leftover space equally.
    That makes it responsive: 3 columns on a wide screen, 1 on a phone, with no media queries. */
 .grid {
@@ -59,5 +55,110 @@
 
 .app__footer {
   margin-top: 24px;
+  color: #4b5563;
+}
+
+/* ---------- Login page ---------- */
+
+/* Center the form in the window: flexbox, both axes. min-height 100vh = at least the full window height. */
+.login {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;      /* vertical centering */
+  justify-content: center;  /* horizontal centering */
+  padding: 16px;
+}
+
+/* The white form box. flex-direction: column stacks its children vertically. */
+.login__form {
+  width: 100%;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 32px;
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+}
+
+.login__form h1 {
+  margin: 0;
+}
+
+.login__subtitle {
+  margin: -8px 0 0;   /* pull it a bit closer to the title */
+  color: #6b7280;
+}
+
+/* A label with its input underneath. */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.field input {
+  font: inherit;
+  font-weight: 400;
+  padding: 8px 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+}
+
+/* :focus = the element being typed into; a visible outline helps keyboard users. */
+.field input:focus {
+  outline: 2px solid #c7d2fe;
+  border-color: #4f46e5;
+}
+
+/* ---------- Shared ---------- */
+
+.button {
+  font: inherit;
+  font-weight: 600;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 6px;
+  background: #4f46e5;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+/* :disabled = while the button has the disabled attribute (during submit). */
+.button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.button--secondary {
+  background: #ffffff;
+  color: #374151;
+  border: 1px solid #d1d5db;
+}
+
+.error {
+  margin: 0;
+  color: #b91c1c;
+}
+
+/* ---------- Top bar ---------- */
+
+/* Title/user info on the left, Log out on the right. */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.topbar h1 {
+  margin: 0 0 4px;
+}
+
+.topbar p {
+  margin: 0;
   color: #4b5563;
 }
