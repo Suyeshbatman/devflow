@@ -1,0 +1,16 @@
+/* :root = the <html> element. Values set here are inherited by the whole page. */
+:root {
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; /* the operating system's own UI font */
+  color: #1f2937;       /* default text color: dark gray */
+  background: #f3f4f6;  /* page background: light gray */
+}
+
+/* * = every element. border-box means width/height INCLUDE padding and border (much easier to reason about). */
+* {
+  box-sizing: border-box;
+}
+
+/* Browsers add an 8px margin around <body> by default; remove it. */
+body {
+  margin: 0;
+}

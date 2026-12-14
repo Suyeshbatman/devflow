@@ -1,0 +1,63 @@
+/* The page column: at most 960px wide, centered, with breathing room. */
+.app {
+  max-width: 960px;
+  margin: 0 auto;          /* "auto" left/right margins center a block */
+  padding: 32px 16px;
+}
+
+.app__header h1 {
+  margin: 0 0 4px;         /* top right/left bottom */
+}
+
+/* CSS Grid: as many columns as fit, each at least 260px wide, sharing the leftover space equally.
+   That makes it responsive: 3 columns on a wide screen, 1 on a phone, with no media queries. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+
+/* A card. Buttons have their own browser styles, so we reset font, color and alignment. */
+.card {
+  text-align: left;
+  padding: 16px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #ffffff;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;          /* show the hand cursor */
+}
+
+/* :hover applies while the mouse is over the element. */
+.card:hover {
+  border-color: #6366f1;
+}
+
+/* The modifier class added when selected. */
+.card--selected {
+  border-color: #4f46e5;
+  box-shadow: 0 0 0 2px #c7d2fe;  /* a soft outer ring */
+}
+
+.card h3 {
+  margin: 0 0 8px;
+  font-size: 1rem;          /* rem = relative to the root font size (usually 16px) */
+}
+
+.card p {
+  margin: 0 0 12px;
+  color: #4b5563;
+  font-size: 0.9rem;
+}
+
+.card__meta {
+  font-size: 0.8rem;
+  color: #6b7280;
+}
+
+.app__footer {
+  margin-top: 24px;
+  color: #4b5563;
+}
