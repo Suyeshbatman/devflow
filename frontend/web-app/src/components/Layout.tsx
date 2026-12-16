@@ -1,6 +1,7 @@
 // [IMPORT] NavLink: like Link, but knows whether it points at the current URL (for highlighting).
 import { NavLink, Outlet } from 'react-router'
 import { useAuth } from '../auth/authContext'
+import { useCart } from '../cart/cartContext'
 
 // [FUNCTION] NavLink accepts a FUNCTION for className, called with { isActive }.
 //            Defined once and reused for every link.
@@ -12,6 +13,8 @@ function navClass({ isActive }: { isActive: boolean }): string {
 export function Layout() {
     // [HOOK] Read just the parts of the context we need.
     const { user, profileError, logout } = useAuth()
+    // [HOOK] The number of units in the cart; the top bar re-renders whenever the cart changes.
+    const { count } = useCart()
 
     return (
         <div className="app">
@@ -27,6 +30,13 @@ export function Layout() {
                         {/* No "end": stays highlighted on /products/new and /products/<id> too. */}
                         <NavLink to="/products" className={navClass}>
                             Marketplace
+                        </NavLink>
+                        <NavLink to="/orders" className={navClass}>
+                            My orders
+                        </NavLink>
+                        <NavLink to="/cart" className={navClass}>
+                            {/* Show the count only when there's something in the cart. */}
+                            Cart{count > 0 ? ` (${count})` : ''}
                         </NavLink>
                         <NavLink to="/profile" className={navClass}>
                             Profile

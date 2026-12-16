@@ -5,6 +5,7 @@ import { ApiError } from '../api/client'
 import { CATEGORY_LABELS, getProduct } from '../api/products'
 import { useAuth } from '../auth/authContext'
 import { formatDate, formatPrice } from '../utils/format'
+import { AddToCart } from '../components/AddToCart'
 
 // [COMPONENT]
 export function ProductDetailPage() {
@@ -66,6 +67,13 @@ export function ProductDetailPage() {
                 <dt>Last updated</dt>
                 <dd>{formatDate(product.updatedAt)}</dd>
             </dl>
+            {/* [CONDITIONAL] The backend refuses to sell you your own product, so don't offer it.
+          (The server still checks it; this is only for a nicer experience.) */}
+            {isMine ? (
+                <p className="muted">This is your product, so you can't buy it.</p>
+            ) : (
+                <AddToCart product={product} />
+            )}
         </section>
     )
 }

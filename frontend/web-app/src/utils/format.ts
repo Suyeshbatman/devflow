@@ -12,3 +12,14 @@ export function formatPrice(price: number): string {
 export function formatDate(iso: string): string {
     return new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
 }
+
+// [FUNCTION] "2026-12-15T18:53:42Z" → "Dec 15, 2026, 12:53 PM" (date AND time, in your time zone).
+export function formatDateTime(iso: string): string {
+    return new Date(iso).toLocaleString(undefined, {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+    })
+}

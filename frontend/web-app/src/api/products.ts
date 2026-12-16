@@ -43,7 +43,7 @@ export function listProducts(params: ProductListParams): Promise<PageResponse<Pr
         query.set('category', params.category)
     }
     // `${query}` turns it into text like "page=0&size=6&sort=createdAt%2Cdesc".
-    return apiFetch<PageResponse<Product>>(`/api/products?'${query}`)
+    return apiFetch<PageResponse<Product>>(`/api/products?${query}`)
 }
 // GET /api/products/{id}. encodeURIComponent protects the URL if id contains odd characters.
 export function getProduct(id: string): Promise<Product>{

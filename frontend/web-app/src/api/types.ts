@@ -71,3 +71,29 @@ export type PageResponse<T> ={
     first: boolean
     last: boolean
 }
+
+// [TYPE] One line of a placed order. Mirrors OrderItemResponse.java.
+//        productName and unitPrice are SNAPSHOTS: what the product was called and cost when bought.
+export type OrderItem = {
+    productId: string
+    productName: string
+    sellerId: string
+    unitPrice: number
+    quantity: number
+    lineTotal: number // unitPrice × quantity, calculated by the server
+}
+
+// [TYPE] A placed order. Mirrors OrderResponse.java.
+export type Order = {
+    id: string
+    buyerId: string
+    status: 'PLACED' | 'CANCELLED'
+    totalAmount: number
+    createdAt: string
+    items: OrderItem[]
+}
+
+// [TYPE] Body of POST /api/orders. Mirrors CreateOrderRequest.java: ONLY ids and quantities, never prices.
+export type CreateOrderRequest = {
+    items: { productId: string; quantity: number }[]
+}
