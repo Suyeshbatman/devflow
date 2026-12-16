@@ -16,6 +16,7 @@ import { ProductsPage } from './pages/ProductsPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { RegisterPage } from './pages/RegisterPage'
 import { NotificationsProvider } from './notifications/NotificationsProvider'
+import { AiToolsPage } from './pages/AiToolsPage'
 
 // [COMPONENT]
 function App() {
@@ -45,6 +46,7 @@ function App() {
                         <Route path="cart" element={<CartPage />} />
                         <Route path="orders" element={<OrdersPage />} />
                         <Route path="orders/:id" element={<OrderDetailPage />} />
+                        <Route path="ai" element={<AiToolsPage />} />
                     </Route>
                 </Route>
 

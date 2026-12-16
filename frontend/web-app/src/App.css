@@ -668,3 +668,291 @@ a.button {
   cursor: pointer;
   color: #6b7280;
 }
+
+/* ---------- AI tools ---------- */
+
+.badge--warn {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+/* Tabs: a row of buttons with an underline on the active one. */
+.tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid #d1d5db;
+  margin-bottom: 16px;
+}
+
+.tab {
+  border: none;
+  background: none;
+  font: inherit;
+  padding: 10px 14px;
+  cursor: pointer;
+  color: #4b5563;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px; /* sit on top of the tabs' bottom border */
+}
+
+.tab--active {
+  color: #3730a3;
+  font-weight: 600;
+  border-bottom-color: #4f46e5;
+}
+
+.ai-panel {
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 20px;
+}
+
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.field--grow {
+  flex: 1; /* take the remaining width */
+  min-width: 220px;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.hint {
+  margin: -8px 0 0;
+  font-size: 0.85rem;
+}
+
+/* Monospaced text areas for code and diffs. */
+.code-input {
+  font-family: ui-monospace, Consolas, monospace !important;
+  font-size: 0.85rem !important;
+  line-height: 1.4;
+}
+
+/* ----- Review result ----- */
+
+.review {
+  margin-top: 24px;
+}
+
+.review__header {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+
+.review__summary {
+  margin: 0 0 4px;
+}
+
+.score {
+  flex-shrink: 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.score--good { background: #d1fae5; color: #065f46; }
+.score--ok   { background: #fef3c7; color: #92400e; }
+.score--bad  { background: #fee2e2; color: #991b1b; }
+
+/* Two columns: code on the left, issues on the right; one column on narrow screens. */
+.review__body {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 20px;
+}
+
+@media (max-width: 900px) {
+  .review__body {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* The numbered code view: scrolls on its own if the file is long. */
+.code-view {
+  list-style: none;
+  margin: 0;
+  padding: 8px 0;
+  max-height: 520px;
+  overflow: auto;
+  background: #0f172a;
+  color: #e2e8f0;
+  border-radius: 8px;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.82rem;
+}
+
+.code-view__line {
+  display: flex;
+  white-space: pre; /* keep the code's spaces and indentation exactly */
+  padding: 0 12px 0 0;
+  border-left: 4px solid transparent;
+}
+
+.code-view__num {
+  width: 44px;
+  flex-shrink: 0;
+  text-align: right;
+  padding-right: 12px;
+  color: #64748b;
+  user-select: none; /* copying code doesn't copy the numbers */
+}
+
+.code-view__line--selected {
+  outline: 2px solid #facc15;
+  outline-offset: -2px;
+}
+
+/* Line tints by worst severity (also used as the left border color). */
+.sev-bg--critical { background: rgba(220, 38, 38, 0.35); border-left-color: #dc2626; }
+.sev-bg--high     { background: rgba(234, 88, 12, 0.3);  border-left-color: #ea580c; }
+.sev-bg--medium   { background: rgba(202, 138, 4, 0.25); border-left-color: #ca8a04; }
+.sev-bg--low      { background: rgba(37, 99, 235, 0.2);  border-left-color: #2563eb; }
+
+.issue-list__title {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+.issue-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Each issue is a full-width button (clickable with mouse and keyboard). */
+.issue {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  padding: 10px 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.issue:hover,
+.issue--selected {
+  border-color: #4f46e5;
+}
+
+.issue__title {
+  font-size: 0.95rem;
+}
+
+.issue__text {
+  font-size: 0.85rem;
+  color: #374151;
+}
+
+/* Severity pills. */
+.sev {
+  align-self: flex-start;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.sev--critical { background: #dc2626; }
+.sev--high     { background: #ea580c; }
+.sev--medium   { background: #ca8a04; }
+.sev--low      { background: #2563eb; }
+
+/* ----- PR summary job ----- */
+
+.job {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.job__header h3 {
+  margin: 0;
+}
+
+/* The progress steps: a row of pills. */
+.steps {
+  display: flex;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 12px 0;
+}
+
+.steps__item {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #f3f4f6;
+  color: #6b7280;
+  font-size: 0.85rem;
+}
+
+.steps__item--done {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.steps__item--active {
+  background: #e0e7ff;
+  color: #3730a3;
+  font-weight: 600;
+}
+
+.pr-summary__risk {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.risk {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.risk--low    { background: #d1fae5; color: #065f46; }
+.risk--medium { background: #fef3c7; color: #92400e; }
+.risk--high   { background: #fee2e2; color: #991b1b; }
+
+.pr-summary__columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.pr-summary h4 {
+  margin: 16px 0 6px;
+}
+
+.checklist {
+  list-style: none;
+  padding: 0;
+}
+
+.checklist li {
+  margin-bottom: 6px;
+}
+
+.plus  { color: #047857; }
+.minus { color: #b91c1c; }

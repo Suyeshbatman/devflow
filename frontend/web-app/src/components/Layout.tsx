@@ -36,6 +36,9 @@ export function Layout() {
                         <NavLink to="/orders" className={navClass}>
                             My orders
                         </NavLink>
+                        <NavLink to="/ai" className={navClass}>
+                            AI tools
+                        </NavLink>
                         <NavLink to="/cart" className={navClass}>
                             {/* Show the count only when there's something in the cart. */}
                             Cart{count > 0 ? ` (${count})` : ''}
