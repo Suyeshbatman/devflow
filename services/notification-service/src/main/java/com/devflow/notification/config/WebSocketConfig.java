@@ -1,5 +1,7 @@
 package com.devflow.notification.config;
 
+// [IMPORT] @Value: an ANNOTATION that injects one configuration value.
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.messaging.simp.config.ChannelRegistration;
 import org.springframework.messaging.simp.config.MessageBrokerRegistry;
@@ -14,17 +16,22 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     // [FIELD] Our token checker (the next file).
     private final StompAuthChannelInterceptor authInterceptor;
+    // [FIELD] NEW: page origins allowed to open WebSockets, e.g. {"http://localhost:5173"}.
+    private final String[] allowedOrigins;
 
     // [CONSTRUCTOR]
-    public WebSocketConfig(StompAuthChannelInterceptor authInterceptor) {
+    public WebSocketConfig(StompAuthChannelInterceptor authInterceptor, @Value("${devflow.websocket.allowed-origins}") String[] allowedOrigins) {
         this.authInterceptor = authInterceptor;
+        this.allowedOrigins = allowedOrigins;
     }
 
     // [ANNOTATION] + [METHOD] [BG-STARTUP ②] WHERE browsers connect.
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
-        // ws://localhost:8084/ws is the WebSocket URL.
-        registry.addEndpoint("/ws");
+        registry.addEndpoint("/ws")
+                // [METHOD CALL] Accept handshakes whose Origin header matches one of these patterns.
+                //   Same-origin pages (this service's own test page) are always accepted anyway.
+                .setAllowedOriginPatterns(allowedOrigins);
     }
 
     // [ANNOTATION] + [METHOD] [BG-STARTUP ③] HOW messages are routed.

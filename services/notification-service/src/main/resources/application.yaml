@@ -19,6 +19,10 @@ devflow:
   jwt:
     secret: ${JWT_SECRET:z5TYr6YODmBBRr6G2juMzMFHNcAp9PPct3xy9LRiPd8=}
     issuer: devflow-user-service
+  websocket:
+    # Extra page origins allowed to open WebSockets (comma-separated).
+    # Pages served by this service itself (the localhost:8084 test page) are always allowed.
+    allowed-origins: ${WS_ALLOWED_ORIGINS:http://localhost:5173}
 
 management:
   endpoint:

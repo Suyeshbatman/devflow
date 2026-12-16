@@ -24,6 +24,13 @@ export default defineConfig({
         // [OPTION] Rewrites the Host header to localhost:8088, so the gateway sees a "normal" request to itself.
         changeOrigin: true,
       },
+      // [RULE] NEW: WebSocket connections to /ws go to the notification service.
+      '/ws': {
+        target: 'http://localhost:8084',
+        // [OPTION] ws: true = also forward WebSocket upgrade requests (not only plain HTTP).
+        ws: true,
+        changeOrigin: true,
+      },
     },
   },
 })

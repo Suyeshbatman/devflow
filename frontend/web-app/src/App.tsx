@@ -15,6 +15,7 @@ import { ProductDetailPage } from './pages/ProductDetailPage'
 import { ProductsPage } from './pages/ProductsPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { RegisterPage } from './pages/RegisterPage'
+import { NotificationsProvider } from './notifications/NotificationsProvider'
 
 // [COMPONENT]
 function App() {
@@ -27,6 +28,9 @@ function App() {
         // [KEY] A different key = React unmounts the old CartProvider (dropping its state) and mounts
         //       a new one, which loads THIS user's cart from localStorage.
         <CartProvider key={userId ?? 'guest'} userId={userId}>
+            {/* [KEY] A new user = a new provider: the old connection closes (effect cleanup), the old alerts are gone.
+          enabled: only connect once we know who's logged in. */}
+            <NotificationsProvider key={userId ?? 'guest'} enabled={userId !== null}>
             <Routes>
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/register" element={<RegisterPage />} />
@@ -46,6 +50,7 @@ function App() {
 
                 <Route path="*" element={<NotFoundPage />} />
             </Routes>
+            </NotificationsProvider>
         </CartProvider>
     )
 }

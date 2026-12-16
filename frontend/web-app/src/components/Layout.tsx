@@ -2,6 +2,8 @@
 import { NavLink, Outlet } from 'react-router'
 import { useAuth } from '../auth/authContext'
 import { useCart } from '../cart/cartContext'
+import { NotificationBell } from './NotificationBell'
+import { Toaster } from './Toaster'
 
 // [FUNCTION] NavLink accepts a FUNCTION for className, called with { isActive }.
 //            Defined once and reused for every link.
@@ -45,6 +47,7 @@ export function Layout() {
                 </div>
 
                 <div className="topbar__right">
+                    <NotificationBell />
                     {/* [CONDITIONAL] "??" = if profileError is null, show the name (or a placeholder). */}
                     <span className="topbar__user">{profileError ?? user?.fullName ?? 'Loading...'}</span>
                     {/* [EVENT] Logging out changes the context: RequireAuth re-renders and redirects to /login. */}
@@ -58,6 +61,7 @@ export function Layout() {
             <main className="content">
                 <Outlet />
             </main>
+            <Toaster />
         </div>
     )
 }

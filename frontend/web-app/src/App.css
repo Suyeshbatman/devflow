@@ -512,3 +512,159 @@ a.button {
   display: flex;
   gap: 12px;
 }
+
+/* ---------- Notifications ---------- */
+
+/* The bell: relative, so the dropdown panel can be positioned under it. */
+.bell {
+  position: relative;
+}
+
+.bell__button {
+  position: relative;
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  border-radius: 999px;
+  width: 40px;
+  height: 40px;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+/* The red unread counter, pinned to the top-right of the button. */
+.bell__count {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+/* The connection dot, bottom-right of the button. */
+.status-dot {
+  position: absolute;
+  bottom: 1px;
+  right: 1px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  background: #9ca3af; /* off: gray */
+}
+
+.status-dot--connected {
+  background: #16a34a; /* green */
+}
+
+.status-dot--connecting,
+.status-dot--reconnecting {
+  background: #f59e0b; /* amber */
+}
+
+.status-dot--error {
+  background: #dc2626; /* red */
+}
+
+/* The dropdown: absolute = placed relative to .bell, above the page (z-index). */
+.bell__panel {
+  position: absolute;
+  right: 0;
+  top: 48px;
+  z-index: 20;
+  width: 340px;
+  max-height: 420px;
+  overflow-y: auto; /* scroll inside the panel when the list is long */
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+  padding: 12px;
+}
+
+.bell__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 0.85rem;
+}
+
+.bell__empty {
+  margin: 8px 0;
+}
+
+.bell__list {
+  list-style: none; /* no bullets */
+  margin: 0;
+  padding: 0;
+}
+
+.bell__item {
+  padding: 8px;
+  border-radius: 6px;
+}
+
+.bell__item--unread {
+  background: #eef2ff;
+}
+
+.bell__clear {
+  margin-top: 8px;
+}
+
+/* The toast stack: fixed to the window's top-right corner, above everything. */
+.toaster {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 320px;
+}
+
+.toast {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  border-left-width: 4px;
+  border-radius: 8px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+}
+
+.toast p {
+  margin: 4px 0;
+}
+
+/* A colored left edge per kind of alert. */
+.toast--sale {
+  border-left-color: #16a34a;
+}
+
+.toast--ai {
+  border-left-color: #4f46e5;
+}
+
+.toast--failed {
+  border-left-color: #dc2626;
+}
+
+.toast__close {
+  border: none;
+  background: none;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+  color: #6b7280;
+}
