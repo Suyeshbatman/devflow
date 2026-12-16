@@ -8,6 +8,9 @@ import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { RegisterPage } from './pages/RegisterPage'
+import { NewProductPage } from './pages/NewProductPage'
+import { ProductDetailPage } from './pages/ProductDetailPage'
+import { ProductsPage } from './pages/ProductsPage'
 
 // [COMPONENT]
 function App() {
@@ -25,6 +28,13 @@ function App() {
                     <Route index element={<HomePage />} />
                     {/* [ROUTE] A relative path: becomes "/profile". */}
                     <Route path="profile" element={<ProfilePage />} />
+                    {/* [ROUTE] The catalog: /products (page/category/sort live in "?..." and don't affect matching). */}
+                    <Route path="products" element={<ProductsPage />} />
+                    {/* [ROUTE] A FIXED segment ("new")... */}
+                    <Route path="products/new" element={<NewProductPage />} />
+                    {/* [ROUTE] ...and a DYNAMIC one (":id"). React Router ranks fixed segments above dynamic ones,
+              so /products/new goes to NewProductPage, never to the detail page with id "new". */}
+                    <Route path="products/:id" element={<ProductDetailPage />} />
                 </Route>
             </Route>
 

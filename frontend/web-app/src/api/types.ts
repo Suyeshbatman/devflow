@@ -40,3 +40,34 @@ export type ProblemDetail = {
     // [INDEX SIGNATURE] "any other keys may also exist" (e.g. your field-errors map for validation).
     [extra: string]: unknown
 }
+
+export type ProductCategory = 'CLI_TOOL' | 'IDE_EXTENSION' | 'LIBRARY' | 'TEMPLATE' | 'API' | 'OTHER'
+
+export type Product = {
+    id: string
+    sellerId: string
+    name: string
+    description: string
+    category: ProductCategory
+    price: number
+    status: 'ACTIVE' | 'ARCHIVED'
+    createdAt: string
+    updatedAt: string
+}
+
+export type ProductRequest = {
+    name: string
+    description: string
+    category: ProductCategory | null
+    price: number | null
+}
+
+export type PageResponse<T> ={
+    content: T[]
+    page: number
+    size: number
+    totalElements: number
+    totalPages: number
+    first: boolean
+    last: boolean
+}

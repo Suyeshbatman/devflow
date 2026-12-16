@@ -24,6 +24,10 @@ export function Layout() {
                         <NavLink to="/" end className={navClass}>
                             Home
                         </NavLink>
+                        {/* No "end": stays highlighted on /products/new and /products/<id> too. */}
+                        <NavLink to="/products" className={navClass}>
+                            Marketplace
+                        </NavLink>
                         <NavLink to="/profile" className={navClass}>
                             Profile
                         </NavLink>

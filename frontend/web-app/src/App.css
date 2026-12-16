@@ -265,3 +265,145 @@ a.button {
   font-family: ui-monospace, Consolas, monospace;
   font-size: 0.9rem;
 }
+
+/* ---------- Marketplace ---------- */
+
+/* Title on the left, "Sell a product" on the right. */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.page-header h2 {
+  margin: 0;
+}
+
+/* The filter bar: controls side by side, wrapping on narrow screens. */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+/* A label + control laid out for the filter bar. */
+.field--inline {
+  min-width: 200px;
+}
+
+/* Shared look for selects and textareas (inputs are already styled by .field input). */
+.field select,
+.field textarea {
+  font: inherit;
+  font-weight: 400;
+  padding: 8px 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: #ffffff;
+}
+
+.field textarea {
+  resize: vertical; /* let users drag it taller, not wider */
+}
+
+.muted {
+  color: #6b7280;
+}
+
+/* A product card is a link: make it a flex column and remove link styling. */
+.product-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-decoration: none;
+}
+
+.product-card h3 {
+  margin: 0;
+}
+
+/* Clamp the description to 3 lines with "..." (a widely supported, if oddly named, CSS feature). */
+.product-card__desc {
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* A small pill showing the category. align-self stops it from stretching full width. */
+.badge {
+  align-self: flex-start;
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e0e7ff;
+  color: #3730a3;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.price {
+  margin-top: auto; /* pushes the price to the bottom of the card */
+  font-weight: 700;
+  color: #111827;
+}
+
+.price--large {
+  font-size: 1.5rem;
+}
+
+/* Dim the old page while the next one is loading. */
+.is-stale {
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  margin-top: 24px;
+  color: #4b5563;
+}
+
+/* ---------- Detail & form pages ---------- */
+
+.panel--wide {
+  max-width: 720px;
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 16px;
+  color: #4f46e5;
+  text-decoration: none;
+}
+
+.detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.detail-header h2 {
+  margin: 8px 0 0;
+}
+
+/* Keep the seller's line breaks. */
+.description {
+  white-space: pre-line;
+  color: #374151;
+  margin: 16px 0 24px;
+}
+
+/* The create form: a column of fields. */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
