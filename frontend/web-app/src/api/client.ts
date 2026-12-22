@@ -108,7 +108,8 @@ export async function apiFetchWithHeaders<T>(
         headers.set('Authorization', `Bearer ${token}`)
     }
 
-    const response = await fetch(path, { ...options, headers })
+    const url = new URL(path, window.location.origin)
+    const response = await fetch(url, { ...options, headers })
 
     if (!response.ok) {
         const problem = await readProblem(response)

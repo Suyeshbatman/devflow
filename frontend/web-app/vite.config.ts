@@ -1,5 +1,6 @@
 // [IMPORT] defineConfig: a helper that gives TypeScript autocompletion for Vite's options.
-import { defineConfig } from 'vite'
+import { defineConfig } from 'vitest/config'
+/// <reference types="vitest/config" />
 // [IMPORT] The official React plugin: JSX transform + Fast Refresh (React-aware HMR).
 import react from '@vitejs/plugin-react'
 
@@ -7,6 +8,14 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   // [OPTION] Plugins that extend Vite. This line came with the template.
   plugins: [react()],
+
+  // [OPTION] NEW: settings for Vitest. Vitest reuses everything else in this file (plugins, aliases...).
+  test: {
+    // [OPTION] Run tests in the simulated browser (jsdom) instead of plain Node.
+    environment: 'jsdom',
+    // [OPTION] A file that runs before every test file: matchers, the fake server, cleanup.
+    setupFiles: ['./src/test/setup.ts'],
+  },
 
   // [OPTION] Settings for the dev server ("npm run dev"). They don't affect "npm run build".
   server: {
