@@ -39,6 +39,12 @@ export function Layout() {
                         <NavLink to="/ai" className={navClass}>
                             AI tools
                         </NavLink>
+                        {/* [CONDITIONAL] VIEWERs can't sell, so there's nothing for them on this page. */}
+                        {(user?.role === 'DEVELOPER' || user?.role === 'ADMIN') && (
+                            <NavLink to="/sales" className={navClass}>
+                                My sales
+                            </NavLink>
+                        )}
                         <NavLink to="/cart" className={navClass}>
                             {/* Show the count only when there's something in the cart. */}
                             Cart{count > 0 ? ` (${count})` : ''}

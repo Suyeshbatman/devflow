@@ -23,3 +23,16 @@ export function formatDateTime(iso: string): string {
         minute: '2-digit',
     })
 }
+
+// [CONSTANT] "compact" notation: 1234 → "$1.2K", 2500000 → "$2.5M".
+const compactPriceFormatter = new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    notation: 'compact',
+    maximumFractionDigits: 1,
+})
+
+// [FUNCTION] For axis ticks; exact values still appear in tooltips and tables.
+export function formatCompactPrice(price: number): string {
+    return compactPriceFormatter.format(price)
+}

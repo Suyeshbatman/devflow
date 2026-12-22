@@ -956,3 +956,76 @@ a.button {
 
 .plus  { color: #047857; }
 .minus { color: #b91c1c; }
+
+/* ---------- Sales dashboard ---------- */
+
+.sales {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* As many cards per row as fit, each at least 170px wide. */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 12px;
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+}
+
+.stat-card__label {
+  font-size: 0.8rem;
+  color: #6b7280;
+}
+
+/* The headline number: large, in the normal text color (never the chart color). */
+.stat-card__value {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+.stat-card__hint {
+  font-size: 0.75rem;
+  color: #9ca3af;
+}
+
+/* A panel that spans the full content width (the default .panel is capped at 560px). */
+.panel--full {
+  max-width: none;
+}
+
+.panel h3 {
+  margin: 0 0 12px;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.field--compact {
+  min-width: 0;
+}
+
+/* The chart's frame. */
+.chart {
+  margin: 0 0 8px;
+}
+
+.chart__caption {
+  font-weight: 600;
+  margin-bottom: 8px;
+}

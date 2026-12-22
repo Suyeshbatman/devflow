@@ -9,10 +9,13 @@ import org.springframework.data.repository.query.Param;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 // [INTERFACE] Inherited findAll(Pageable) gives us "top N by revenue".
 public interface ProductSalesRepository extends JpaRepository<ProductSales, UUID> {
+
+    List<ProductSales> findTop50BySellerIdOrderByRevenueDesc(UUID sellerId);
     // [METHOD] (declared) An ATOMIC UPSERT: insert the first sale, or add to the existing totals.
     //   EXCLUDED = the row we TRIED to insert (the new values); product_sales.x = the EXISTING row's value.
     //   GREATEST(a, b) keeps the later timestamp, even if events arrive out of order.

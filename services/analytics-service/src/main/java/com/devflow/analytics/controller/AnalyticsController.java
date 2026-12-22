@@ -33,4 +33,11 @@ public class AnalyticsController {
         return statsService.topProducts(limit).products();
     }
 
+    // [ANNOTATION] GET /api/analytics/sellers/me/products → the CALLER's products, by revenue.
+    @GetMapping("/sellers/me/products")
+    // [METHOD]
+    public List<ProductStatsResponse> myProductStats(@AuthenticationPrincipal Jwt jwt) {
+        return statsService.sellerProducts(CurrentUser.from(jwt).id());
+    }
+
 }

@@ -76,7 +76,9 @@ export function NotificationsProvider({ enabled, children }: NotificationsProvid
                     // [CALL] Cached data related to this event is now out of date. These match no queries yet;
                     //        they're ready for the AI and analytics pages in the next steps.
                     if (data.type === 'AI_JOB') void queryClient.invalidateQueries({ queryKey: ['ai', 'jobs'] })
-                    if (data.type === 'SALE') void queryClient.invalidateQueries({ queryKey: ['analytics'] })
+                    if (data.type === 'SALE') {
+                        setTimeout(() => void queryClient.invalidateQueries({ queryKey: ['analytics'] }), 1500)
+                    }
                 })
             },
 

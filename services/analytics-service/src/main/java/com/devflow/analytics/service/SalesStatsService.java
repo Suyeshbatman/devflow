@@ -71,4 +71,12 @@ public class SalesStatsService {
                         .map(ProductStatsResponse::from)
                         .getContent());
     }
+
+    // [ANNOTATION] + [METHOD] The current seller's per-product stats, highest revenue first.
+    @Transactional(readOnly = true)
+    public List<ProductStatsResponse> sellerProducts(UUID sellerId) {
+        return productSales.findTop50BySellerIdOrderByRevenueDesc(sellerId).stream()
+                .map(ProductStatsResponse::from)   // entity → DTO
+                .toList();
+    }
 }
